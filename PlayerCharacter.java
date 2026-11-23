@@ -28,7 +28,7 @@ public class PlayerCharacter {
       alive = true;
    }
    
-      // new character
+      // new character, used when player creates a new character at level 1
    public PlayerCharacter(String name, String playerClass) {
       this.name = name;
       this.playerClass = playerClass;
@@ -69,27 +69,61 @@ public class PlayerCharacter {
    // methods
    public void levelUp() {
       // Reset xp to 0, add 1 to level, and increase xp requirement
+      currentXp = 0;
+      level++;
+      xpToNextLevel *= 1.5;
    }
    
    public double attack(double targetHealth) {
       // Deal damage equal to attackPower * critBonus (if crit) and returns the targets remaining health
-      return targetHealth;
+      
+      // Todo: Change to returning attackPower
+      boolean didCrit = crit();
+      if (didCrit) {
+         System.out.println("CRIT! x" + critBonus);
+         targetHealth -= (attackPower * critBonus);
+         if (targetHealth <= 0) {
+            System.out.println("Killed target");
+         }
+         return (attackPower * critBonus);
+      }
+      else {
+         targetHealth -= attackPower;
+         if (targetHealth <= 0) {
+            System.out.println("Killed target");
+         }
+         return attackPower;
+      }
    }
    
    public boolean crit() {
       // Generate random number, return true if < critChance
-      return false;
+      if (Math.random() < critChance) {
+         return true;
+      }
+      else {
+         return false;
+      }
    }
    
    public void changeName(String newName) {
       // Changes the character's name
+      name = newName;
    }
    
-   public void takeDamage(int damageTaken) {
+   public double takeDamage(double damageTaken) {
       // Changes health according to damageTaken and kills the character if health <= 0
+      health -= damageTaken;
+      if (health <= 0) {
+         health = 0;
+         die();
+      }
+      return health;
    }
    
    public void die() {
       // Kills the character
+      health = 0;
+      alive = false;
    }
 }
