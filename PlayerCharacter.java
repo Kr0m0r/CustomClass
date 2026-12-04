@@ -6,40 +6,46 @@ public class PlayerCharacter {
    private int level;
    private int currentXp;
    private int xpToNextLevel;
+   private double maxHealth;
    private double health;
    private double attackPower;
    private double critChance;
    private double critBonus;
    private boolean alive;
+   private Quest quest;
    
    // constructors
    
       // default character
    public PlayerCharacter() {
       name = "Joe";
-      playerClass = "Mage";
+      playerClass = "Warrior";
       level = 1;
       currentXp = 0;
       xpToNextLevel = 10;
+      maxHealth = 10.0;
       health = 10.0;
       attackPower = 2.0;
       critChance = 0.02;
       critBonus = 1.5;
       alive = true;
+      quest = new Quest();
    }
    
       // new character, used when player creates a new character at level 1
-   public PlayerCharacter(String name, String playerClass) {
+   public PlayerCharacter(String name, String playerClass, Quest quest) {
       this.name = name;
       this.playerClass = playerClass;
       level = 1;
       currentXp = 0;
       xpToNextLevel = 10;
+      maxHealth = 10.0;
       health = 10.0;
       attackPower = 2.0;
       critChance = 0.02;
       critBonus = 1.5;
       alive = true;
+      this.quest = quest;
    }
    
    
@@ -49,28 +55,59 @@ public class PlayerCharacter {
                           int level, 
                           int currentXp, 
                           int xpToNextLevel, 
+                          double maxHealth,
                           double health, 
                           double attackPower, 
                           double critChance, 
                           double critBonus, 
-                          boolean alive) {
+                          boolean alive,
+                          Quest quest) {
       this.name = name;
       this.playerClass = playerClass;
       this.level = level;
       this.currentXp = currentXp;
       this.xpToNextLevel = xpToNextLevel;
+      this.maxHealth = maxHealth;
       this.health = health;
       this.attackPower = attackPower;
       this.critChance = critChance;
       this.critBonus = critBonus;
       this.alive = alive;
+      this.quest = quest;
+   }
+   
+   // getters
+   public int getLevel() {
+      return level;
+   }
+   
+   public double getMaxHealth() {
+      return maxHealth;
+   }
+   
+   // setters
+   public void setName(String name) {
+      // Changes the character's name
+      this.name = name;
+   }
+   public void setMaxHealth(double maxHealth) {
+      this.maxHealth = maxHealth;
    }
    
    // methods
+   public void gainXp(int xpToGain) {
+      currentXp += xpToGain;
+      if (currentXp >= xpToNextLevel) {
+         levelUp();
+      }
+   }
+   
    public void levelUp() {
       // Reset xp to 0, add 1 to level, and increase xp requirement
       currentXp = 0;
+      maxHealth += 5;
       level++;
+      System.out.println("LEVEL UP! You are now level " + level);
       xpToNextLevel *= 1.5;
    }
    
@@ -106,11 +143,6 @@ public class PlayerCharacter {
       }
    }
    
-   public void changeName(String newName) {
-      // Changes the character's name
-      name = newName;
-   }
-   
    public double takeDamage(double damageTaken) {
       // Changes health according to damageTaken and kills the character if health <= 0
       health -= damageTaken;
@@ -125,5 +157,14 @@ public class PlayerCharacter {
       // Kills the character
       health = 0;
       alive = false;
+   }
+   
+   public String toString() {
+      String toReturn = "";
+      toReturn += "Name: " + name;
+      toReturn += "\nClass: " + playerClass;
+      toReturn += "\nLevel: " + level;
+      toReturn += "\n" + quest;
+      return toReturn;
    }
 }
